@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'api/api_errors.dart';
+import 'api/auth_repository.dart';
 import 'app_colors.dart';
 import 'auth_widgets.dart';
 import 'login_screen.dart';
+import 'main_shell.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -23,6 +26,55 @@ class _RegisterScreenState extends State<RegisterScreen> {
   var _obscurePassword = true;
   var _obscureConfirm = true;
   var _agreed = true;
+  var _submitting = false;
+
+  Future<void> _register() async {
+    if (_submitting || !_agreed) return;
+    final name = _name.text.trim();
+    final email = _email.text.trim();
+    final phone = _phone.text.trim();
+    final pass = _password.text;
+    final confirm = _confirm.text;
+    if (name.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter your full name.')));
+      return;
+    }
+    if (email.isEmpty && phone.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter an email address or phone number.')),
+      );
+      return;
+    }
+    if (pass.length < 8 || pass != confirm) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Passwords must match and meet the rules.')),
+      );
+      return;
+    }
+    setState(() => _submitting = true);
+    try {
+      final user = await AuthRepository.instance.register(
+        name: name,
+        email: email.isEmpty ? null : email,
+        phone: phone.isEmpty ? null : phone,
+        password: pass,
+        passwordConfirmation: confirm,
+      );
+      if (!mounted) return;
+      final displayName = user['name'] as String? ?? name;
+      Navigator.of(context).pushAndRemoveUntil<void>(
+        MaterialPageRoute<void>(builder: (_) => MainShell(userName: displayName)),
+        (route) => false,
+      );
+    } catch (e, st) {
+      logApiFailure('register', e, st);
+      if (!mounted) return;
+      setState(() => _submitting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AuthRepository.instance.readableError(e))),
+      );
+    }
+  }
 
   static const _fieldIconColor = AppColors.muted;
 
@@ -187,17 +239,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           Expanded(
                             child: LayoutBuilder(
                               builder: (context, panelConstraints) {
-                                return Align(
-                                  alignment: Alignment.topCenter,
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    alignment: Alignment.topCenter,
-                                    child: ConstrainedBox(
-                                      constraints: BoxConstraints(maxWidth: panelConstraints.maxWidth),
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
+                                return SingleChildScrollView(
+                                  physics: const ClampingScrollPhysics(),
+                                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                                  child: ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      minHeight: panelConstraints.maxHeight,
+                                      maxWidth: panelConstraints.maxWidth,
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
                                           Text(
                                             'Sign up',
                                             style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -363,7 +416,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                             ],
                                           ),
                                         ],
-                                      ),
                                     ),
                                   ),
                                 );
@@ -372,8 +424,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                           const SizedBox(height: 18),
                           AuthPrimaryButton(
-                            label: 'Create Account',
-                            onPressed: _agreed ? () {} : null,
+                            label: _submitting ? 'Creating account…' : 'Create Account',
+                            onPressed: (_agreed && !_submitting) ? _register : null,
                             height: 52,
                             fontSize: 15.5,
                             cornerRadius: 15,

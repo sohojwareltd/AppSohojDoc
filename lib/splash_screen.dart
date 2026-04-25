@@ -53,7 +53,7 @@ class SplashScreen extends StatelessWidget {
                       _buildHeader(context),
                       const SizedBox(height: 28),
                       _buildHero(context),
-                      const SizedBox(height:95),
+                      const SizedBox(height:75),
                       _buildProfileCard(context),
                       const SizedBox(height: 14),
                       _buildPrimaryCta(context),
@@ -245,7 +245,7 @@ class SplashScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Dr. Fatima Ahmed',
+                          'MediCare',
                           style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                 color: _navy,
                                 fontWeight: FontWeight.w800,
@@ -256,7 +256,7 @@ class SplashScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'MBBS, FCPS (Medicine)',
+                          'Your clinic, one app',
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                 color: _teal,
                                 fontWeight: FontWeight.w700,
@@ -265,7 +265,7 @@ class SplashScreen extends StatelessWidget {
                               ),
                         ),
                         Text(
-                          'Consultant Physician',
+                          'Appointments, labs & prescriptions',
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                 color: _muted,
                                 fontSize: 12,
@@ -553,52 +553,6 @@ class SplashScreen extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildFeatureFooter(BuildContext context) {
-    const items = [
-      (Icons.calendar_today_outlined, 'Easy\nBooking'),
-      (Icons.videocam_outlined, 'Online\nConsultations'),
-      (Icons.lock_outline_rounded, 'Secure &\nPrivate'),
-      (Icons.favorite_border_rounded, 'Patient\nFocused'),
-    ];
-
-    return Row(
-      children: [
-        for (var i = 0; i < items.length; i++) ...[
-          if (i > 0)
-            Container(
-              width: 1,
-              height: 40,
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              color: _lightTeal,
-            ),
-          Expanded(
-            child: _footerItem(context, items[i].$1, items[i].$2),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _footerItem(BuildContext context, IconData icon, String label) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 20, color: _teal.withValues(alpha: 0.75)),
-        const SizedBox(height: 5),
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: _muted,
-                fontSize: 9.5,
-                height: 1.2,
-                fontWeight: FontWeight.w600,
-              ),
-        ),
-      ],
     );
   }
 }

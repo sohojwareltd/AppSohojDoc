@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'api/auth_repository.dart';
 import 'app_colors.dart';
 import 'auth_widgets.dart';
+import 'forgot_password_screen.dart';
+import 'main_shell.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -19,6 +22,35 @@ class _LoginScreenState extends State<LoginScreen> {
   final _password = TextEditingController();
 
   var _obscurePassword = true;
+  var _submitting = false;
+
+  Future<void> _login() async {
+    if (_submitting) return;
+    final username = _email.text.trim();
+    final password = _password.text;
+    if (username.isEmpty || password.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter your email or username and password.')),
+      );
+      return;
+    }
+    setState(() => _submitting = true);
+    try {
+      final user = await AuthRepository.instance.login(username: username, password: password);
+      if (!mounted) return;
+      final name = user['name'] as String? ?? 'Patient';
+      Navigator.of(context).pushAndRemoveUntil<void>(
+        MaterialPageRoute<void>(builder: (_) => MainShell(userName: name)),
+        (route) => false,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _submitting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AuthRepository.instance.readableError(e))),
+      );
+    }
+  }
 
   @override
   void dispose() {
@@ -234,7 +266,11 @@ class _LoginScreenState extends State<LoginScreen> {
                             Align(
                               alignment: Alignment.centerRight,
                               child: TextButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  Navigator.of(context).push<void>(
+                                    MaterialPageRoute<void>(builder: (_) => const ForgotPasswordScreen()),
+                                  );
+                                },
                                 style: TextButton.styleFrom(
                                   foregroundColor: AppColors.teal,
                                   textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
@@ -247,8 +283,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             const SizedBox(height: 6),
                             AuthPrimaryButton(
-                              label: 'Log In',
-                              onPressed: () {},
+                              label: _submitting ? 'Signing in…' : 'Log In',
+                              onPressed: _submitting ? null : _login,
                               height: 58,
                               fontSize: 16.5,
                               cornerRadius: 16,

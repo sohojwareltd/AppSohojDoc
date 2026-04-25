@@ -34,6 +34,11 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
+  dio: ^5.9.0
+  flutter_dotenv: ^6.0.0
+  flutter_secure_storage: ^9.2.4
+  image_picker: ^1.1.2
+  url_launcher: ^6.3.1
 
 dev_dependencies:
   flutter_test:
@@ -58,6 +63,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - .env
     - assets/splashscreen/doctor_splash_screen.png
     - assets/loginscreen/login_screen_image.png
     - assets/registerscreen/register_screen_image.png
