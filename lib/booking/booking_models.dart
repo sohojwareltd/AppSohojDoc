@@ -6,12 +6,16 @@ class Chamber {
     required this.id,
     required this.name,
     required this.address,
+    this.phone,
+    this.googleMapsUrl,
     this.distanceLabel,
   });
 
   final String id;
   final String name;
   final String address;
+  final String? phone;
+  final String? googleMapsUrl;
   final String? distanceLabel;
 }
 

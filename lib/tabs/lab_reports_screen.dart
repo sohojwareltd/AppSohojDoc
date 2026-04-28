@@ -359,14 +359,31 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
           SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.fromLTRB(20, top + 16, 20, 6),
-              child: Text(
-                'Lab reports',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: AppColors.navy,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 24,
-                      letterSpacing: -0.4,
+              child: Row(
+                children: [
+                  if (Navigator.of(context).canPop())
+                    IconButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+                      icon: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 18,
+                        color: AppColors.navy.withValues(alpha: 0.9),
+                      ),
                     ),
+                  Expanded(
+                    child: Text(
+                      'Lab reports',
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            color: AppColors.navy,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 24,
+                            letterSpacing: -0.4,
+                          ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

@@ -25,20 +25,31 @@ class PrescriptionPatient {
     required this.name,
     this.patientId,
     this.ageYears,
-    this.sex,
+    String? gender,
+    @Deprecated('Use gender instead') String? sex,
     this.phone,
-  });
+  }) : gender = gender ?? sex;
 
   final String name;
   final String? patientId;
   final int? ageYears;
-  final String? sex;
+  final String? gender;
   final String? phone;
+
+  @Deprecated('Use gender instead')
+  String? get sex => gender;
+
+  bool get hasPhone => phone != null && phone!.trim().isNotEmpty;
+
+  String get displayName {
+    final trimmed = name.trim();
+    return trimmed.isEmpty ? 'Patient' : trimmed;
+  }
 
   String get ageSexLine {
     final parts = <String>[];
     if (ageYears != null) parts.add('$ageYears yrs');
-    if (sex != null && sex!.isNotEmpty) parts.add(sex!);
+    if (gender != null && gender!.trim().isNotEmpty) parts.add(gender!.trim());
     return parts.join(' · ');
   }
 }
@@ -64,6 +75,11 @@ class PrescriptionMedicine {
   final int durationDays;
   final PrescriptionMealTiming mealTiming;
   final String? notes;
+
+  bool get hasStrength => strength.trim().isNotEmpty;
+  bool get hasNotes => notes != null && notes!.trim().isNotEmpty;
+
+  String get durationLabel => '$durationDays day${durationDays == 1 ? '' : 's'}';
 }
 
 @immutable
@@ -72,10 +88,10 @@ class PrescriptionRecord {
     required this.id,
     required this.patient,
     required this.issuedAt,
-    required this.symptoms,
-    required this.findings,
-    required this.advisedTests,
-    required this.medicines,
+    this.symptoms = const [],
+    this.findings = const [],
+    this.advisedTests = const [],
+    this.medicines = const [],
     this.diagnosisSummary,
     this.followUpNote,
   });
@@ -89,4 +105,15 @@ class PrescriptionRecord {
   final List<PrescriptionMedicine> medicines;
   final String? diagnosisSummary;
   final String? followUpNote;
+
+  bool get hasFollowUp =>
+      followUpNote != null && followUpNote!.trim().isNotEmpty;
+
+  String get primarySymptom {
+    for (final line in symptoms) {
+      final trimmed = line.trim();
+      if (trimmed.isNotEmpty) return trimmed;
+    }
+    return 'Clinical prescription';
+  }
 }

@@ -15,125 +15,6 @@ class PrescriptionsScreen extends StatefulWidget {
 }
 
 class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
-  static final List<PrescriptionRecord> _samples = [
-    PrescriptionRecord(
-      id: 'rx-001',
-      patient: const PrescriptionPatient(
-        name: 'Rafiqul Islam',
-        patientId: 'SD-20418',
-        ageYears: 42,
-        sex: 'Male',
-        phone: '+880 1712‑******',
-      ),
-      issuedAt: DateTime(2026, 4, 18),
-      diagnosisSummary: 'Acute upper respiratory infection — likely viral; mild dehydration.',
-      symptoms: const [
-        'Low‑grade fever for 4 days',
-        'Sore throat and dry cough',
-        'Body ache and fatigue',
-      ],
-      findings: const [
-        'Throat mildly erythematous, no exudate',
-        'Chest clear on auscultation',
-        'Vitals stable; afebrile at visit',
-      ],
-      advisedTests: const [
-        'CBC if fever persists beyond 48 h after starting care',
-        'COVID‑19 rapid antigen if workplace requires clearance',
-      ],
-      medicines: const [
-        PrescriptionMedicine(
-          name: 'Paracetamol',
-          strength: '500 mg tablet',
-          dosePerTime: '1 tablet',
-          frequencyDescription: 'Up to 3 times daily as needed for fever or pain',
-          durationDays: 5,
-          mealTiming: PrescriptionMealTiming.afterMeals,
-        ),
-        PrescriptionMedicine(
-          name: 'Oral rehydration salts (ORS)',
-          strength: 'Sachet per protocol',
-          dosePerTime: '200 ml after each loose motion',
-          frequencyDescription: 'After every loose stool; otherwise 2–3 times daily',
-          durationDays: 3,
-          mealTiming: PrescriptionMealTiming.noSpecificRelation,
-          notes: 'Stop if vomiting worsens; seek care if unable to keep fluids down.',
-        ),
-      ],
-      followUpNote: 'Review in 5 days if not improving, or earlier if breathing difficulty or high fever.',
-    ),
-    PrescriptionRecord(
-      id: 'rx-002',
-      patient: const PrescriptionPatient(
-        name: 'Nusrat Jahan',
-        patientId: 'SD-18902',
-        ageYears: 28,
-        sex: 'Female',
-      ),
-      issuedAt: DateTime(2026, 4, 8),
-      diagnosisSummary: 'Acute bacterial sinusitis — short course antibiotic.',
-      symptoms: const [
-        'Facial pressure and purulent nasal discharge > 7 days',
-        'Headache worse on bending forward',
-      ],
-      findings: const [
-        'Tenderness over maxillary sinuses',
-        'Nasal mucosa edematous; middle meatus congestion',
-      ],
-      advisedTests: const [
-        'None routinely; imaging only if complications suspected',
-      ],
-      medicines: const [
-        PrescriptionMedicine(
-          name: 'Azithromycin',
-          strength: '500 mg tablet',
-          dosePerTime: '1 tablet',
-          frequencyDescription: 'Once daily',
-          durationDays: 3,
-          mealTiming: PrescriptionMealTiming.beforeMeals,
-          notes: 'Complete the 3‑day course even if you feel better.',
-        ),
-        PrescriptionMedicine(
-          name: 'Saline nasal spray',
-          strength: '0.9% isotonic',
-          dosePerTime: '2–3 sprays per nostril',
-          frequencyDescription: '4–6 times daily',
-          durationDays: 14,
-          mealTiming: PrescriptionMealTiming.noSpecificRelation,
-        ),
-      ],
-      followUpNote: 'ENT follow‑up if symptoms persist after finishing antibiotics.',
-    ),
-    PrescriptionRecord(
-      id: 'rx-003',
-      patient: const PrescriptionPatient(
-        name: 'Ayesha Khan',
-        patientId: 'SD-22190',
-        ageYears: 55,
-        sex: 'Female',
-        phone: '+880 1911‑******',
-      ),
-      issuedAt: DateTime(2026, 3, 1),
-      diagnosisSummary: 'Vitamin D insufficiency on recent labs.',
-      symptoms: const ['Generalized tiredness', 'Muscle cramps'],
-      findings: const ['25‑OH vitamin D below target on lab from 22 Feb 2026'],
-      advisedTests: const [
-        'Repeat 25‑OH vitamin D in 8–12 weeks after supplementation',
-      ],
-      medicines: const [
-        PrescriptionMedicine(
-          name: 'Cholecalciferol (Vitamin D3)',
-          strength: '2000 IU softgel',
-          dosePerTime: '1 softgel',
-          frequencyDescription: 'Once daily',
-          durationDays: 90,
-          mealTiming: PrescriptionMealTiming.withMeals,
-          notes: 'Best absorbed with a meal containing some fat.',
-        ),
-      ],
-    ),
-  ];
-
   List<PrescriptionRecord> _records = [];
   var _loading = true;
 
@@ -147,7 +28,12 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
     setState(() => _loading = true);
     try {
       final raw = await MedicareApi().prescriptions(page: 1);
-      final list = raw['prescriptions'] as List<dynamic>? ?? [];
+      final prescriptionsNode = raw['prescriptions'];
+      final list = switch (prescriptionsNode) {
+        List<dynamic> l => l,
+        Map<String, dynamic> m => m['data'] as List<dynamic>? ?? const [],
+        _ => const <dynamic>[],
+      };
       final mapped = list
           .map((e) => prescriptionFromApi(Map<String, dynamic>.from(e as Map)))
           .toList();
@@ -159,7 +45,7 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _records = List.from(_samples);
+        _records = [];
         _loading = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
@@ -170,7 +56,7 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final display = _records.isNotEmpty ? _records : _samples;
+    final display = _records;
     return ColoredBox(
       color: const Color(0xFFF8FAFB),
       child: CustomScrollView(
@@ -207,6 +93,18 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(32),
                 child: Center(child: CircularProgressIndicator()),
+              ),
+            )
+          else if (display.isEmpty)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
+                child: Text(
+                  'No prescriptions found yet.',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.muted,
+                      ),
+                ),
               ),
             )
           else
@@ -249,7 +147,7 @@ class _PrescriptionListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final symptomPreview = record.symptoms.isNotEmpty ? record.symptoms.first : 'Clinical prescription';
+    final symptomPreview = record.primarySymptom;
     final medCount = record.medicines.length;
 
     return Material(

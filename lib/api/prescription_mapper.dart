@@ -15,12 +15,18 @@ List<String> singleOrEmpty(String? text) {
   return [s];
 }
 
+int? _toInt(dynamic value) {
+  if (value is num) return value.toInt();
+  if (value is String) return int.tryParse(value.trim());
+  return null;
+}
+
 PrescriptionRecord prescriptionFromApi(Map<String, dynamic> p) {
   final id = p['id']?.toString() ?? '';
   final patient = PrescriptionPatient(
     name: p['patient_name']?.toString() ?? 'Patient',
-    ageYears: (p['patient_age'] as num?)?.toInt(),
-    sex: p['patient_gender']?.toString(),
+    ageYears: _toInt(p['patient_age']),
+    gender: p['patient_gender']?.toString(),
     phone: p['patient_contact']?.toString(),
   );
   final created = p['created_at']?.toString();

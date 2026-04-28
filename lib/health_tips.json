@@ -1,0 +1,502 @@
+[
+    {
+        "id": 1,
+        "tip": "Drink a glass of water first thing in the morning.",
+        "category": "Hydration"
+    },
+    {
+        "id": 2,
+        "tip": "Take the stairs instead of the elevator whenever possible.",
+        "category": "Exercise"
+    },
+    {
+        "id": 3,
+        "tip": "Aim for at least 7-8 hours of sleep each night.",
+        "category": "Sleep"
+    },
+    {
+        "id": 4,
+        "tip": "Eat a variety of colorful vegetables every day.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 5,
+        "tip": "Practice mindful breathing for 5 minutes to reduce stress.",
+        "category": "Mental Health"
+    },
+    {
+        "id": 6,
+        "tip": "Limit your intake of processed sugars.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 7,
+        "tip": "Wash your hands frequently with soap and water.",
+        "category": "Hygiene"
+    },
+    {
+        "id": 8,
+        "tip": "Stand up and stretch every hour if you work at a desk.",
+        "category": "Exercise"
+    },
+    {
+        "id": 9,
+        "tip": "Replace soda with sparkling water or herbal tea.",
+        "category": "Hydration"
+    },
+    {
+        "id": 10,
+        "tip": "Use a smaller plate to help with portion control.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 11,
+        "tip": "Walk at least 10,000 steps a day.",
+        "category": "Exercise"
+    },
+    {
+        "id": 12,
+        "tip": "Don't skip breakfast to keep your metabolism steady.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 13,
+        "tip": "Apply sunscreen daily, even on cloudy days.",
+        "category": "Skin Care"
+    },
+    {
+        "id": 14,
+        "tip": "Floss your teeth at least once a day.",
+        "category": "Hygiene"
+    },
+    {
+        "id": 15,
+        "tip": "Keep a water bottle with you throughout the day.",
+        "category": "Hydration"
+    },
+    {
+        "id": 16,
+        "tip": "Snack on nuts or seeds instead of chips.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 17,
+        "tip": "Take short walks after meals to aid digestion.",
+        "category": "Exercise"
+    },
+    {
+        "id": 18,
+        "tip": "Limit caffeine intake in the afternoon and evening.",
+        "category": "Sleep"
+    },
+    {
+        "id": 19,
+        "tip": "Practice gratitude by writing down three things you're thankful for.",
+        "category": "Mental Health"
+    },
+    {
+        "id": 20,
+        "tip": "Read the labels on food packaging to check for hidden ingredients.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 21,
+        "tip": "Get regular check-ups and screenings from your doctor.",
+        "category": "General Health"
+    },
+    {
+        "id": 22,
+        "tip": "Avoid looking at screens at least an hour before bed.",
+        "category": "Sleep"
+    },
+    {
+        "id": 23,
+        "tip": "Include lean protein in every meal.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 24,
+        "tip": "Spend some time outdoors in nature every day.",
+        "category": "Mental Health"
+    },
+    {
+        "id": 25,
+        "tip": "Cook at home more often to control your ingredients.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 26,
+        "tip": "Listen to your body and rest when you feel tired.",
+        "category": "Mental Health"
+    },
+    {
+        "id": 27,
+        "tip": "Avoid smoking and exposure to secondhand smoke.",
+        "category": "General Health"
+    },
+    {
+        "id": 28,
+        "tip": "Drink a glass of water before every meal.",
+        "category": "Hydration"
+    },
+    {
+        "id": 29,
+        "tip": "Use herbs and spices instead of salt for flavor.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 30,
+        "tip": "Engage in strength training exercises twice a week.",
+        "category": "Exercise"
+    },
+    {
+        "id": 31,
+        "tip": "Stay socially active and connect with friends and family.",
+        "category": "Mental Health"
+    },
+    {
+        "id": 32,
+        "tip": "Chew your food slowly to improve digestion.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 33,
+        "tip": "Limit alcohol consumption.",
+        "category": "General Health"
+    },
+    {
+        "id": 34,
+        "tip": "Carry healthy snacks like fruit or yogurt when traveling.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 35,
+        "tip": "Keep your living and workspace clean and organized.",
+        "category": "Mental Health"
+    },
+    {
+        "id": 36,
+        "tip": "Practice good posture while sitting and standing.",
+        "category": "Exercise"
+    },
+    {
+        "id": 37,
+        "tip": "Eat whole grains instead of refined grains.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 38,
+        "tip": "Set a regular sleep schedule and stick to it.",
+        "category": "Sleep"
+    },
+    {
+        "id": 39,
+        "tip": "Learn to say 'no' to avoid overcommitting yourself.",
+        "category": "Mental Health"
+    },
+    {
+        "id": 40,
+        "tip": "Incorporate more fiber into your diet.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 41,
+        "tip": "Stretch your muscles daily to maintain flexibility.",
+        "category": "Exercise"
+    },
+    {
+        "id": 42,
+        "tip": "Stay hydrated by eating water-rich foods like cucumber.",
+        "category": "Hydration"
+    },
+    {
+        "id": 43,
+        "tip": "Practice mindfulness or meditation.",
+        "category": "Mental Health"
+    },
+    {
+        "id": 44,
+        "tip": "Choose healthy fats like olive oil and avocado.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 45,
+        "tip": "Take a break from social media periodically.",
+        "category": "Mental Health"
+    },
+    {
+        "id": 46,
+        "tip": "Wear comfortable and supportive shoes.",
+        "category": "General Health"
+    },
+    {
+        "id": 47,
+        "tip": "Moisturize your skin regularly.",
+        "category": "Skin Care"
+    },
+    {
+        "id": 48,
+        "tip": "Smile and laugh often to boost your mood.",
+        "category": "Mental Health"
+    },
+    {
+        "id": 49,
+        "tip": "Eat fermented foods like yogurt or kimchi for gut health.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 50,
+        "tip": "Find a physical activity you enjoy and do it regularly.",
+        "category": "Exercise"
+    },
+    {
+        "id": 51,
+        "tip": "Avoid sugary drinks and fruit juices.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 52,
+        "tip": "Sanitize frequently touched objects like your phone.",
+        "category": "Hygiene"
+    },
+    {
+        "id": 53,
+        "tip": "Practice deep breathing when you feel stressed.",
+        "category": "Mental Health"
+    },
+    {
+        "id": 54,
+        "tip": "Prioritize high-quality protein sources.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 55,
+        "tip": "Keep your bedroom cool, dark, and quiet for better sleep.",
+        "category": "Sleep"
+    },
+    {
+        "id": 56,
+        "tip": "Park further away to get extra steps.",
+        "category": "Exercise"
+    },
+    {
+        "id": 57,
+        "tip": "Replace butter with healthier alternatives like avocado spread.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 58,
+        "tip": "Engage in hobbies that bring you joy.",
+        "category": "Mental Health"
+    },
+    {
+        "id": 59,
+        "tip": "Eat breakfast like a king, lunch like a prince, and dinner like a pauper.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 60,
+        "tip": "Use a tongue scraper for better oral hygiene.",
+        "category": "Hygiene"
+    },
+    {
+        "id": 61,
+        "tip": "Limit processed meats like deli meats and sausages.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 62,
+        "tip": "Try to get at least 150 minutes of moderate activity per week.",
+        "category": "Exercise"
+    },
+    {
+        "id": 63,
+        "tip": "Limit salt intake to reduce the risk of high blood pressure.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 64,
+        "tip": "Keep a journal to track your thoughts and feelings.",
+        "category": "Mental Health"
+    },
+    {
+        "id": 65,
+        "tip": "Choose whole fruit over fruit juice.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 66,
+        "tip": "Get some morning sunlight to regulate your internal clock.",
+        "category": "Sleep"
+    },
+    {
+        "id": 67,
+        "tip": "Eat slowly and mindfully to enjoy your food.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 68,
+        "tip": "Listen to music to relax and de-stress.",
+        "category": "Mental Health"
+    },
+    {
+        "id": 69,
+        "tip": "Incorporate fatty fish into your diet twice a week.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 70,
+        "tip": "Avoid late-night snacking.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 71,
+        "tip": "Do some light stretching before going to bed.",
+        "category": "Sleep"
+    },
+    {
+        "id": 72,
+        "tip": "Practice good ergonomics at your computer station.",
+        "category": "General Health"
+    },
+    {
+        "id": 73,
+        "tip": "Replace white bread with whole-grain options.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 74,
+        "tip": "Take breaks from sitting to prevent stiffness.",
+        "category": "Exercise"
+    },
+    {
+        "id": 75,
+        "tip": "Carry a healthy lunch to work.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 76,
+        "tip": "Drink green tea for its antioxidant properties.",
+        "category": "Hydration"
+    },
+    {
+        "id": 77,
+        "tip": "Learn a new skill to keep your brain active.",
+        "category": "Mental Health"
+    },
+    {
+        "id": 78,
+        "tip": "Keep healthy snacks visible and unhealthy ones hidden.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 79,
+        "tip": "Try yoga or Pilates for balance and core strength.",
+        "category": "Exercise"
+    },
+    {
+        "id": 80,
+        "tip": "Use a humidifier in dry environments.",
+        "category": "General Health"
+    },
+    {
+        "id": 81,
+        "tip": "Avoid trans fats found in many fried and baked goods.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 82,
+        "tip": "Clean your makeup brushes regularly.",
+        "category": "Hygiene"
+    },
+    {
+        "id": 83,
+        "tip": "Spend quality time with pets.",
+        "category": "Mental Health"
+    },
+    {
+        "id": 84,
+        "tip": "Choose water over energy drinks.",
+        "category": "Hydration"
+    },
+    {
+        "id": 85,
+        "tip": "Add a handful of leafy greens to your smoothies.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 86,
+        "tip": "Take a warm bath or shower before bed.",
+        "category": "Sleep"
+    },
+    {
+        "id": 87,
+        "tip": "Maintain a healthy weight for your body type.",
+        "category": "General Health"
+    },
+    {
+        "id": 88,
+        "tip": "Limit your intake of red meat.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 89,
+        "tip": "Go for a bike ride or swim.",
+        "category": "Exercise"
+    },
+    {
+        "id": 90,
+        "tip": "Practice positive self-talk.",
+        "category": "Mental Health"
+    },
+    {
+        "id": 91,
+        "tip": "Use a refillable water bottle to reduce plastic waste.",
+        "category": "General Health"
+    },
+    {
+        "id": 92,
+        "tip": "Incorporate beans and legumes into your meals.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 93,
+        "tip": "Wear sunglasses to protect your eyes from UV rays.",
+        "category": "General Health"
+    },
+    {
+        "id": 94,
+        "tip": "Don't ignore persistent pain; consult a professional.",
+        "category": "General Health"
+    },
+    {
+        "id": 95,
+        "tip": "Try a new healthy recipe each week.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 96,
+        "tip": "Take deep breaths whenever you feel rushed.",
+        "category": "Mental Health"
+    },
+    {
+        "id": 97,
+        "tip": "Avoid crash diets and focus on sustainable changes.",
+        "category": "Nutrition"
+    },
+    {
+        "id": 98,
+        "tip": "Dance to your favorite music for fun cardio.",
+        "category": "Exercise"
+    },
+    {
+        "id": 99,
+        "tip": "Practice good hand hygiene before eating.",
+        "category": "Hygiene"
+    },
+    {
+        "id": 100,
+        "tip": "Aim for balance, not perfection, in your health journey.",
+        "category": "Mental Health"
+    }
+]

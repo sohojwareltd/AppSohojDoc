@@ -64,6 +64,7 @@ flutter:
 
   assets:
     - .env
+    - lib/health_tips.json
     - assets/splashscreen/doctor_splash_screen.png
     - assets/loginscreen/login_screen_image.png
     - assets/registerscreen/register_screen_image.png

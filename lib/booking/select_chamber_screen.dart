@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../api/auth_repository.dart';
 import '../api/medicare_api.dart';
@@ -44,6 +45,62 @@ class _SelectChamberScreenState extends State<SelectChamberScreen> {
         _loading = false;
       });
     }
+  }
+
+  Future<void> _openMap(Chamber chamber) async {
+    final explicit = chamber.googleMapsUrl?.trim() ?? '';
+    final uri = explicit.isNotEmpty
+        ? Uri.tryParse(explicit)
+        : Uri.parse(
+            'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(chamber.address)}',
+          );
+    if (uri == null) return;
+    final launched = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!launched && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open map right now.')),
+      );
+    }
+  }
+
+  Future<void> _callChamber(Chamber chamber) async {
+    final phone = chamber.phone?.trim() ?? '';
+    if (phone.isEmpty) return;
+    final uri = Uri.parse('tel:$phone');
+    final launched = await launchUrl(uri);
+    if (!launched && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not start the call.')),
+      );
+    }
+  }
+
+  Future<void> _openChamberDetails(Chamber chamber) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        return _ChamberDetailsSheet(
+          chamber: chamber,
+          onViewMap: () => _openMap(chamber),
+          onCall: chamber.phone == null || chamber.phone!.trim().isEmpty
+              ? null
+              : () => _callChamber(chamber),
+          onGetAppointment: () {
+            Navigator.of(sheetContext).pop();
+            Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => SelectBookingDateScreen(chamber: chamber),
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
@@ -110,11 +167,7 @@ class _SelectChamberScreenState extends State<SelectChamberScreen> {
               for (final c in _chambers) ...[
                 _ChamberCard(
                   chamber: c,
-                  onTap: () {
-                    Navigator.of(context).push<void>(
-                      MaterialPageRoute<void>(builder: (_) => SelectBookingDateScreen(chamber: c)),
-                    );
-                  },
+                  onTap: () => _openChamberDetails(c),
                 ),
                 const SizedBox(height: 12),
               ],
@@ -137,66 +190,196 @@ class _ChamberCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         child: Ink(
           decoration: BoxDecoration(
-            color: const Color(0xFFF8FAFB),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.divider.withValues(alpha: 0.9)),
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.divider.withValues(alpha: 0.8)),
           ),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                padding: const EdgeInsets.all(12),
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: AppColors.lightTeal),
+                  color: AppColors.lightTealSurface,
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(Icons.local_hospital_outlined, color: AppColors.teal, size: 24),
+                child: Icon(
+                  Icons.local_hospital_outlined,
+                  color: AppColors.teal,
+                  size: 20,
+                ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       chamber.name,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
                             color: AppColors.navy,
                             fontWeight: FontWeight.w800,
-                            fontSize: 15,
-                            height: 1.25,
+                            fontSize: 14.5,
                           ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 3),
                     Text(
                       chamber.address,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: AppColors.muted,
-                            height: 1.4,
-                            fontSize: 13,
+                            fontSize: 12.5,
                           ),
                     ),
-                    if (chamber.distanceLabel != null) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        chamber.distanceLabel!,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: AppColors.teal,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 11.5,
-                            ),
-                      ),
-                    ],
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: AppColors.muted.withValues(alpha: 0.5)),
+              Icon(
+                Icons.arrow_forward_rounded,
+                color: AppColors.muted.withValues(alpha: 0.55),
+                size: 18,
+              ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ChamberDetailsSheet extends StatelessWidget {
+  const _ChamberDetailsSheet({
+    required this.chamber,
+    required this.onViewMap,
+    required this.onCall,
+    required this.onGetAppointment,
+  });
+
+  final Chamber chamber;
+  final VoidCallback onViewMap;
+  final VoidCallback? onCall;
+  final VoidCallback onGetAppointment;
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+    return Material(
+      color: Colors.white,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + bottomInset),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 44,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: AppColors.divider,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              chamber.name,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: AppColors.navy,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 20,
+                  ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.location_on_outlined,
+                  color: AppColors.teal,
+                  size: 18,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    chamber.address,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppColors.muted,
+                          height: 1.4,
+                        ),
+                  ),
+                ),
+              ],
+            ),
+            if (chamber.phone != null && chamber.phone!.trim().isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Icon(
+                    Icons.call_outlined,
+                    color: AppColors.teal,
+                    size: 18,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    chamber.phone!,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: AppColors.navy,
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: onViewMap,
+                    icon: const Icon(Icons.map_outlined, size: 18),
+                    label: const Text('View on map'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: onCall,
+                    icon: const Icon(Icons.call_outlined, size: 18),
+                    label: const Text('Call'),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: onGetAppointment,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.teal,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size.fromHeight(48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  'Get an appointment',
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

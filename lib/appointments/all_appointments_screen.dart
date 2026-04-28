@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../api/auth_repository.dart';
 import '../api/medicare_api.dart';
 import '../app_colors.dart';
+import '../responsive_layout.dart';
 
 enum VisitPhase { upcoming, completed, cancelled }
 
@@ -34,14 +35,15 @@ CareVisit careVisitFromMobile(Map<String, dynamic> a) {
   final labsCount = (a['labs_count'] as num?)?.toInt() ?? 0;
   final rxCount = (a['prescriptions_count'] as num?)?.toInt() ?? 0;
   final labs = <CareLabLine>[
-    if (labsCount > 0) CareLabLine(name: '$labsCount lab item(s)', status: 'Linked to this visit'),
+    if (labsCount > 0)
+      CareLabLine(
+        name: '$labsCount lab item(s)',
+        status: 'Linked to this visit',
+      ),
   ];
   final rx = <CareRxLine>[
     if (rxCount > 0)
-      CareRxLine(
-        medicine: 'Prescription',
-        note: (a['title'] as String?) ?? '',
-      ),
+      CareRxLine(medicine: 'Prescription', note: (a['title'] as String?) ?? ''),
   ];
   return CareVisit(
     id: a['id']?.toString() ?? '',
@@ -85,7 +87,20 @@ class CareVisit {
 
   String get dateHeading {
     const w = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const m = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
     return '${w[start.weekday - 1]}, ${start.day} ${m[start.month - 1]} ${start.year}';
   }
 
@@ -114,7 +129,10 @@ class CareVisit {
           CareLabLine(name: 'HbA1c', status: 'Suggested before visit'),
         ],
         prescriptions: const [
-          CareRxLine(medicine: 'Paracetamol 500 mg', note: 'To be confirmed after visit if needed'),
+          CareRxLine(
+            medicine: 'Paracetamol 500 mg',
+            note: 'To be confirmed after visit if needed',
+          ),
         ],
       ),
       CareVisit(
@@ -130,7 +148,10 @@ class CareVisit {
           CareLabLine(name: 'CBC & CRP', status: 'Uploaded · reviewed'),
         ],
         prescriptions: const [
-          CareRxLine(medicine: 'Azithromycin 500 mg', note: '3-day course · completed'),
+          CareRxLine(
+            medicine: 'Azithromycin 500 mg',
+            note: '3-day course · completed',
+          ),
           CareRxLine(medicine: 'Saline nasal spray', note: 'As needed'),
         ],
       ),
@@ -148,7 +169,10 @@ class CareVisit {
           CareLabLine(name: 'TSH, FT4', status: 'Results on file'),
         ],
         prescriptions: const [
-          CareRxLine(medicine: 'Vitamin D3 2000 IU', note: 'Daily · refill available'),
+          CareRxLine(
+            medicine: 'Vitamin D3 2000 IU',
+            note: 'Daily · refill available',
+          ),
         ],
       ),
       CareVisit(
@@ -189,7 +213,8 @@ class AllAppointmentsScreen extends StatefulWidget {
   State<AllAppointmentsScreen> createState() => _AllAppointmentsScreenState();
 }
 
-class _AllAppointmentsScreenState extends State<AllAppointmentsScreen> with SingleTickerProviderStateMixin {
+class _AllAppointmentsScreenState extends State<AllAppointmentsScreen>
+    with SingleTickerProviderStateMixin {
   late final TabController _tab;
   List<CareVisit> _visits = [];
   var _loading = true;
@@ -206,7 +231,9 @@ class _AllAppointmentsScreenState extends State<AllAppointmentsScreen> with Sing
     try {
       final raw = await MedicareApi().appointmentsMobile();
       final ap = raw['appointments'] as Map<String, dynamic>?;
-      final up = (ap?['upcoming'] as List<dynamic>? ?? []).map((e) => careVisitFromMobile(Map<String, dynamic>.from(e as Map))).toList();
+      final up = (ap?['upcoming'] as List<dynamic>? ?? [])
+          .map((e) => careVisitFromMobile(Map<String, dynamic>.from(e as Map)))
+          .toList();
       final past = (ap?['past_cancelled'] as List<dynamic>? ?? [])
           .map((e) => careVisitFromMobile(Map<String, dynamic>.from(e as Map)))
           .toList();
@@ -242,7 +269,9 @@ class _AllAppointmentsScreenState extends State<AllAppointmentsScreen> with Sing
 
   void _openDetail(CareVisit v) {
     Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => AppointmentVisitDetailScreen(visit: v)),
+      MaterialPageRoute<void>(
+        builder: (_) => AppointmentVisitDetailScreen(visit: v),
+      ),
     );
   }
 
@@ -261,47 +290,65 @@ class _AllAppointmentsScreenState extends State<AllAppointmentsScreen> with Sing
           surfaceTintColor: Colors.transparent,
           leading: IconButton(
             onPressed: () => Navigator.of(context).maybePop(),
-            icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.navy.withValues(alpha: 0.9)),
+            icon: Icon(
+              Icons.arrow_back_ios_new_rounded,
+              size: 18,
+              color: AppColors.navy.withValues(alpha: 0.9),
+            ),
           ),
           title: Text(
             'Appointments',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: AppColors.navy,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -0.3,
-                ),
+              color: AppColors.navy,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.3,
+            ),
           ),
           bottom: TabBar(
             controller: _tab,
+            isScrollable: ResponsiveLayout.isTablet(context),
             labelColor: AppColors.teal,
             unselectedLabelColor: AppColors.muted,
             indicatorColor: AppColors.teal,
             indicatorWeight: 2.5,
-            labelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
-            unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+            labelStyle: const TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 13,
+            ),
+            unselectedLabelStyle: const TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 13,
+            ),
             tabs: const [
               Tab(text: 'Upcoming'),
               Tab(text: 'Past & cancelled'),
             ],
           ),
         ),
-        body: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : TabBarView(
-                controller: _tab,
-                children: [
-                  _VisitList(
-                    visits: _filtered(VisitPhase.upcoming),
-                    emptyMessage: 'No upcoming visits.',
-                    onTapVisit: _openDetail,
+        body: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: ResponsiveLayout.maxContentWidth(context),
+            ),
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : TabBarView(
+                    controller: _tab,
+                    children: [
+                      _VisitList(
+                        visits: _filtered(VisitPhase.upcoming),
+                        emptyMessage: 'No upcoming visits.',
+                        onTapVisit: _openDetail,
+                      ),
+                      _VisitList(
+                        visits: _filtered(null),
+                        emptyMessage: 'No past visits yet.',
+                        onTapVisit: _openDetail,
+                      ),
+                    ],
                   ),
-                  _VisitList(
-                    visits: _filtered(null),
-                    emptyMessage: 'No past visits yet.',
-                    onTapVisit: _openDetail,
-                  ),
-                ],
-              ),
+          ),
+        ),
       ),
     );
   }
@@ -320,6 +367,7 @@ class _VisitList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final horizontal = ResponsiveLayout.horizontalPadding(context);
     if (visits.isEmpty) {
       return Center(
         child: Padding(
@@ -327,13 +375,21 @@ class _VisitList extends StatelessWidget {
           child: Text(
             emptyMessage,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.muted, height: 1.45),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: AppColors.muted,
+              height: 1.45,
+            ),
           ),
         ),
       );
     }
     return ListView.separated(
-      padding: EdgeInsets.fromLTRB(20, 14, 20, 24 + MediaQuery.paddingOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(
+        horizontal,
+        14,
+        horizontal,
+        24 + MediaQuery.paddingOf(context).bottom,
+      ),
       itemCount: visits.length,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, i) {
@@ -378,7 +434,9 @@ class _VisitSummaryCard extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.divider.withValues(alpha: 0.88)),
+            border: Border.all(
+              color: AppColors.divider.withValues(alpha: 0.88),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -393,7 +451,11 @@ class _VisitSummaryCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: AppColors.lightTeal),
                     ),
-                    child: Icon(Icons.event_rounded, color: AppColors.teal, size: 24),
+                    child: Icon(
+                      Icons.event_rounded,
+                      color: AppColors.teal,
+                      size: 24,
+                    ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -402,7 +464,8 @@ class _VisitSummaryCard extends StatelessWidget {
                       children: [
                         Text(
                           visit.dateHeading,
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(
                                 color: AppColors.navy,
                                 fontWeight: FontWeight.w900,
                                 fontSize: 16,
@@ -411,7 +474,8 @@ class _VisitSummaryCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           '${visit.timeLine} · Serial ${visit.serialLabel}',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
                                 color: AppColors.muted,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 12.5,
@@ -421,7 +485,10 @@ class _VisitSummaryCard extends StatelessWidget {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: _phaseColor.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(20),
@@ -429,10 +496,10 @@ class _VisitSummaryCard extends StatelessWidget {
                     child: Text(
                       _phaseLabel,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: _phaseColor,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 10.5,
-                          ),
+                        color: _phaseColor,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 10.5,
+                      ),
                     ),
                   ),
                 ],
@@ -441,55 +508,67 @@ class _VisitSummaryCard extends StatelessWidget {
               Text(
                 visit.visitType,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: AppColors.navy,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 14,
-                    ),
+                  color: AppColors.navy,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 14,
+                ),
               ),
               Text(
                 '${visit.specialty} · ${visit.chamberName}',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.muted,
-                      fontSize: 12.5,
-                      height: 1.35,
-                    ),
+                  color: AppColors.muted,
+                  fontSize: 12.5,
+                  height: 1.35,
+                ),
               ),
               const SizedBox(height: 10),
               Row(
                 children: [
-                  Icon(Icons.science_outlined, size: 16, color: AppColors.muted.withValues(alpha: 0.85)),
+                  Icon(
+                    Icons.science_outlined,
+                    size: 16,
+                    color: AppColors.muted.withValues(alpha: 0.85),
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     '${visit.labs.length} lab${visit.labs.length == 1 ? '' : 's'}',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: AppColors.muted,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 11.5,
-                        ),
+                      color: AppColors.muted,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 11.5,
+                    ),
                   ),
                   const SizedBox(width: 16),
-                  Icon(Icons.medication_outlined, size: 16, color: AppColors.muted.withValues(alpha: 0.85)),
+                  Icon(
+                    Icons.medication_outlined,
+                    size: 16,
+                    color: AppColors.muted.withValues(alpha: 0.85),
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     '${visit.prescriptions.length} Rx',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: AppColors.muted,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 11.5,
-                        ),
+                      color: AppColors.muted,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 11.5,
+                    ),
                   ),
                   const Spacer(),
                   Text(
                     'View',
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: AppColors.teal,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 12,
-                        ),
+                      color: AppColors.teal,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 12,
+                    ),
                   ),
-                  Icon(Icons.chevron_right_rounded, color: AppColors.teal, size: 22),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.teal,
+                    size: 22,
+                  ),
                 ],
               ),
             ],
@@ -509,6 +588,7 @@ class AppointmentVisitDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
+    final horizontal = ResponsiveLayout.horizontalPadding(context);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark.copyWith(
@@ -523,36 +603,44 @@ class AppointmentVisitDetailScreen extends StatelessWidget {
           surfaceTintColor: Colors.transparent,
           leading: IconButton(
             onPressed: () => Navigator.of(context).maybePop(),
-            icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.navy.withValues(alpha: 0.9)),
+            icon: Icon(
+              Icons.arrow_back_ios_new_rounded,
+              size: 18,
+              color: AppColors.navy.withValues(alpha: 0.9),
+            ),
           ),
           title: Text(
             'Visit details',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: AppColors.navy,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -0.3,
-                ),
+              color: AppColors.navy,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.3,
+            ),
           ),
         ),
         body: ListView(
-          padding: EdgeInsets.fromLTRB(20, 8, 20, 24 + bottom),
+          padding: EdgeInsets.fromLTRB(horizontal, 8, horizontal, 24 + bottom),
           children: [
             _SectionCard(
               title: 'Appointment',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _detailRow(context, 'When', '${visit.dateHeading} · ${visit.timeLine}'),
+                  _detailRow(
+                    context,
+                    'When',
+                    '${visit.dateHeading} · ${visit.timeLine}',
+                  ),
                   _detailRow(context, 'Serial', visit.serialLabel),
                   _detailRow(context, 'Specialty', visit.specialty),
                   _detailRow(context, 'Chamber', visit.chamberName),
                   Text(
                     visit.chamberAddress,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.muted,
-                          height: 1.4,
-                          fontSize: 13,
-                        ),
+                      color: AppColors.muted,
+                      height: 1.4,
+                      fontSize: 13,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   _detailRow(context, 'Reason', visit.visitType),
@@ -565,16 +653,27 @@ class AppointmentVisitDetailScreen extends StatelessWidget {
               child: visit.labs.isEmpty
                   ? Text(
                       'No lab orders linked to this appointment.',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.muted, height: 1.45),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.muted,
+                        height: 1.45,
+                      ),
                     )
                   : Column(
                       children: [
                         for (var i = 0; i < visit.labs.length; i++) ...[
-                          if (i > 0) Divider(height: 18, color: AppColors.divider.withValues(alpha: 0.75)),
+                          if (i > 0)
+                            Divider(
+                              height: 18,
+                              color: AppColors.divider.withValues(alpha: 0.75),
+                            ),
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(Icons.biotech_outlined, size: 20, color: AppColors.teal.withValues(alpha: 0.9)),
+                              Icon(
+                                Icons.biotech_outlined,
+                                size: 20,
+                                color: AppColors.teal.withValues(alpha: 0.9),
+                              ),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
@@ -582,7 +681,10 @@ class AppointmentVisitDetailScreen extends StatelessWidget {
                                   children: [
                                     Text(
                                       visit.labs[i].name,
-                                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
                                             color: AppColors.navy,
                                             fontWeight: FontWeight.w800,
                                             fontSize: 14,
@@ -591,7 +693,10 @@ class AppointmentVisitDetailScreen extends StatelessWidget {
                                     const SizedBox(height: 4),
                                     Text(
                                       visit.labs[i].status,
-                                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
                                             color: AppColors.muted,
                                             fontSize: 12.5,
                                             height: 1.35,
@@ -612,16 +717,31 @@ class AppointmentVisitDetailScreen extends StatelessWidget {
               child: visit.prescriptions.isEmpty
                   ? Text(
                       'No prescriptions recorded for this appointment.',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.muted, height: 1.45),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: AppColors.muted,
+                        height: 1.45,
+                      ),
                     )
                   : Column(
                       children: [
-                        for (var i = 0; i < visit.prescriptions.length; i++) ...[
-                          if (i > 0) Divider(height: 18, color: AppColors.divider.withValues(alpha: 0.75)),
+                        for (
+                          var i = 0;
+                          i < visit.prescriptions.length;
+                          i++
+                        ) ...[
+                          if (i > 0)
+                            Divider(
+                              height: 18,
+                              color: AppColors.divider.withValues(alpha: 0.75),
+                            ),
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(Icons.medication_liquid_outlined, size: 20, color: AppColors.teal.withValues(alpha: 0.9)),
+                              Icon(
+                                Icons.medication_liquid_outlined,
+                                size: 20,
+                                color: AppColors.teal.withValues(alpha: 0.9),
+                              ),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
@@ -629,7 +749,10 @@ class AppointmentVisitDetailScreen extends StatelessWidget {
                                   children: [
                                     Text(
                                       visit.prescriptions[i].medicine,
-                                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
                                             color: AppColors.navy,
                                             fontWeight: FontWeight.w800,
                                             fontSize: 14,
@@ -638,7 +761,10 @@ class AppointmentVisitDetailScreen extends StatelessWidget {
                                     const SizedBox(height: 4),
                                     Text(
                                       visit.prescriptions[i].note,
-                                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
                                             color: AppColors.muted,
                                             fontSize: 12.5,
                                             height: 1.35,
@@ -657,10 +783,10 @@ class AppointmentVisitDetailScreen extends StatelessWidget {
             Text(
               'This screen groups tests and medicines your care team tied to this visit. Connect your backend to sync live data.',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: AppColors.muted,
-                    height: 1.45,
-                    fontWeight: FontWeight.w500,
-                  ),
+                color: AppColors.muted,
+                height: 1.45,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ],
         ),
@@ -679,21 +805,21 @@ class AppointmentVisitDetailScreen extends StatelessWidget {
             child: Text(
               k,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: AppColors.muted,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 11,
-                  ),
+                color: AppColors.muted,
+                fontWeight: FontWeight.w800,
+                fontSize: 11,
+              ),
             ),
           ),
           Expanded(
             child: Text(
               v,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.navy,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                    height: 1.3,
-                  ),
+                color: AppColors.navy,
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+                height: 1.3,
+              ),
             ),
           ),
         ],
@@ -724,11 +850,11 @@ class _SectionCard extends StatelessWidget {
           Text(
             title,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: AppColors.navy,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 15,
-                  letterSpacing: -0.2,
-                ),
+              color: AppColors.navy,
+              fontWeight: FontWeight.w900,
+              fontSize: 15,
+              letterSpacing: -0.2,
+            ),
           ),
           const SizedBox(height: 12),
           child,

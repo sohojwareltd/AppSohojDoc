@@ -53,7 +53,7 @@ class SplashScreen extends StatelessWidget {
                       _buildHeader(context),
                       const SizedBox(height: 28),
                       _buildHero(context),
-                      const SizedBox(height:75),
+                      const SizedBox(height: 75),
                       _buildProfileCard(context),
                       const SizedBox(height: 14),
                       _buildPrimaryCta(context),
@@ -63,16 +63,14 @@ class SplashScreen extends StatelessWidget {
                   ),
                 );
 
-                if (constraints.maxHeight < 760) {
-                  return SingleChildScrollView(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                      child: content,
+                return SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
                     ),
-                  );
-                }
-
-                return content;
+                    child: content,
+                  ),
+                );
               },
             ),
           ),
@@ -94,20 +92,20 @@ class SplashScreen extends StatelessWidget {
               Text(
                 'MediCare',
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: _navy,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 20,
-                      letterSpacing: -0.3,
-                    ),
+                  color: _navy,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 20,
+                  letterSpacing: -0.3,
+                ),
               ),
               const SizedBox(height: 2),
               Text(
                 'Your Health, Our Priority',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: _muted,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w500,
-                    ),
+                  color: _muted,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ],
           ),
@@ -122,15 +120,19 @@ class SplashScreen extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.verified_user_rounded, size: 16, color: _teal.withValues(alpha: 0.9)),
+              Icon(
+                Icons.verified_user_rounded,
+                size: 16,
+                color: _teal.withValues(alpha: 0.9),
+              ),
               const SizedBox(width: 6),
               Text(
                 'Trusted Healthcare',
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: _teal,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 10.5,
-                    ),
+                  color: _teal,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 10.5,
+                ),
               ),
             ],
           ),
@@ -146,12 +148,12 @@ class SplashScreen extends StatelessWidget {
         RichText(
           text: TextSpan(
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: _navy,
-                  fontWeight: FontWeight.w500,
-                  height: 1.15,
-                  fontSize: 45,
-                  letterSpacing: -0.4,
-                ),
+              color: _navy,
+              fontWeight: FontWeight.w500,
+              height: 1.15,
+              fontSize: 45,
+              letterSpacing: -0.4,
+            ),
             children: const [
               TextSpan(text: 'Expert Care, \nJust a\n'),
               TextSpan(
@@ -190,11 +192,11 @@ class SplashScreen extends StatelessWidget {
           child: Text(
             'Book appointments, consult \nspecialists, and manage \nyour health with ease.',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: const Color.fromARGB(255, 0, 0, 0),
-                  height: 1.45,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                ),
+              color: const Color.fromARGB(255, 0, 0, 0),
+              height: 1.45,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
       ],
@@ -246,7 +248,8 @@ class SplashScreen extends StatelessWidget {
                       children: [
                         Text(
                           'MediCare',
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
                                 color: _navy,
                                 fontWeight: FontWeight.w800,
                                 fontSize: 16.5,
@@ -257,7 +260,8 @@ class SplashScreen extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           'Your clinic, one app',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
                                 color: _teal,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 12.5,
@@ -266,7 +270,8 @@ class SplashScreen extends StatelessWidget {
                         ),
                         Text(
                           'Appointments, labs & prescriptions',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
                                 color: _muted,
                                 fontSize: 12,
                                 height: 1.25,
@@ -313,7 +318,8 @@ class SplashScreen extends StatelessWidget {
                         Expanded(
                           child: Text.rich(
                             TextSpan(
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
                                     color: _muted,
                                     fontSize: 12,
                                     height: 1.25,
@@ -321,7 +327,10 @@ class SplashScreen extends StatelessWidget {
                               children: const [
                                 TextSpan(
                                   text: '2,500+ ',
-                                  style: TextStyle(color: _teal, fontWeight: FontWeight.w800),
+                                  style: TextStyle(
+                                    color: _teal,
+                                    fontWeight: FontWeight.w800,
+                                  ),
                                 ),
                                 TextSpan(text: 'Patients Treated.'),
                               ],
@@ -344,12 +353,17 @@ class SplashScreen extends StatelessWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.shield_outlined, size: 18, color: _teal.withValues(alpha: 0.85)),
+                          Icon(
+                            Icons.shield_outlined,
+                            size: 18,
+                            color: _teal.withValues(alpha: 0.85),
+                          ),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text.rich(
                               TextSpan(
-                                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                style: Theme.of(context).textTheme.labelSmall
+                                    ?.copyWith(
                                       color: _muted,
                                       fontSize: 10,
                                       height: 1.35,
@@ -358,7 +372,10 @@ class SplashScreen extends StatelessWidget {
                                   TextSpan(text: 'Your health is '),
                                   TextSpan(
                                     text: 'in safe hands',
-                                    style: TextStyle(color: _teal, fontWeight: FontWeight.w800),
+                                    style: TextStyle(
+                                      color: _teal,
+                                      fontWeight: FontWeight.w800,
+                                    ),
                                   ),
                                   TextSpan(text: '.'),
                                 ],
@@ -380,11 +397,7 @@ class SplashScreen extends StatelessWidget {
 
   /// Overlapping patient avatars for the social-proof row (cleaner than chained translates).
   Widget _patientAvatarStack() {
-    const colors = [
-      Color(0xFF94A3B8),
-      Color(0xFF64748B),
-      Color(0xFF475569),
-    ];
+    const colors = [Color(0xFF94A3B8), Color(0xFF64748B), Color(0xFF475569)];
     const size = 26.0;
     const overlap = 9.0;
     final width = size + overlap * (colors.length - 1);
@@ -395,10 +408,7 @@ class SplashScreen extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           for (var i = 0; i < colors.length; i++)
-            Positioned(
-              left: i * overlap,
-              child: _patientChip(colors[i]),
-            ),
+            Positioned(left: i * overlap, child: _patientChip(colors[i])),
         ],
       ),
     );
@@ -432,19 +442,27 @@ class SplashScreen extends StatelessWidget {
                   Text(
                     title,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: _navy,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13.5,
-                          height: 1.2,
-                        ),
+                      color: _navy,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13.5,
+                      height: 1.2,
+                    ),
                   ),
                   if (showRatingStars) ...[
                     const SizedBox(height: 5),
                     Row(
                       children: [
                         for (var i = 0; i < 4; i++)
-                          Icon(Icons.star_rounded, size: 15, color: _starGold.withValues(alpha: 0.95)),
-                        Icon(Icons.star_half_rounded, size: 15, color: _starGold.withValues(alpha: 0.95)),
+                          Icon(
+                            Icons.star_rounded,
+                            size: 15,
+                            color: _starGold.withValues(alpha: 0.95),
+                          ),
+                        Icon(
+                          Icons.star_half_rounded,
+                          size: 15,
+                          color: _starGold.withValues(alpha: 0.95),
+                        ),
                       ],
                     ),
                   ],
@@ -452,18 +470,24 @@ class SplashScreen extends StatelessWidget {
                   Text(
                     subtitle,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: subtitleBold ? _navy : _muted,
-                          fontSize: 11.8,
-                          height: 1.25,
-                          fontWeight: subtitleBold ? FontWeight.w700 : FontWeight.w500,
-                        ),
+                      color: subtitleBold ? _navy : _muted,
+                      fontSize: 11.8,
+                      height: 1.25,
+                      fontWeight: subtitleBold
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                    ),
                   ),
                 ],
               ),
             ),
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Icon(Icons.chevron_right_rounded, color: _muted.withValues(alpha: 0.45), size: 20),
+              child: Icon(
+                Icons.chevron_right_rounded,
+                color: _muted.withValues(alpha: 0.45),
+                size: 20,
+              ),
             ),
           ],
         ),
@@ -497,8 +521,14 @@ class SplashScreen extends StatelessWidget {
           backgroundColor: _teal,
           foregroundColor: Colors.white,
           elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, letterSpacing: 0.2),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          textStyle: const TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: 15,
+            letterSpacing: 0.2,
+          ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -523,10 +553,9 @@ class SplashScreen extends StatelessWidget {
     return Center(
       child: Text.rich(
         TextSpan(
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: _muted,
-                fontSize: 14,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: _muted, fontSize: 14),
           children: [
             const TextSpan(text: 'Already have an account? '),
             WidgetSpan(
@@ -535,18 +564,20 @@ class SplashScreen extends StatelessWidget {
               child: GestureDetector(
                 onTap: () {
                   Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+                    MaterialPageRoute<void>(
+                      builder: (_) => const LoginScreen(),
+                    ),
                   );
                 },
                 child: Text(
                   'Log in',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: _teal,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 13.5,
-                        decoration: TextDecoration.underline,
-                        decorationColor: _teal,
-                      ),
+                    color: _teal,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13.5,
+                    decoration: TextDecoration.underline,
+                    decorationColor: _teal,
+                  ),
                 ),
               ),
             ),

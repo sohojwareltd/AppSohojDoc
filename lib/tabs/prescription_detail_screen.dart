@@ -17,6 +17,26 @@ class PrescriptionDetailScreen extends StatelessWidget {
     return '${d.day} ${months[d.month - 1]} ${d.year}';
   }
 
+  static String? _extractNextVisitDate(String? followUpNote) {
+    if (followUpNote == null) return null;
+    final raw = followUpNote.trim();
+    if (raw.isEmpty) return null;
+    final normalized = raw.toLowerCase();
+    if (normalized.startsWith('next visit:')) {
+      final value = raw.substring('next visit:'.length).trim();
+      return value.isEmpty ? null : value;
+    }
+    return raw;
+  }
+
+  static String _formatDateLikeRecord(String value) {
+    final raw = value.trim();
+    if (raw.isEmpty) return value;
+    final dt = DateTime.tryParse(raw);
+    if (dt == null) return value;
+    return _formatDate(dt);
+  }
+
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
@@ -46,7 +66,7 @@ class PrescriptionDetailScreen extends StatelessWidget {
               delegate: SliverChildListDelegate([
                 const _SectionHeader(title: 'Patient', icon: Icons.person_outline_rounded),
                 const SizedBox(height: 8),
-                _PatientCard(patient: record.patient, issued: _formatDate(record.issuedAt)),
+                _PatientCard(patient: record.patient),
                 if (record.diagnosisSummary != null && record.diagnosisSummary!.trim().isNotEmpty) ...[
                   const SizedBox(height: 18),
                   const _SectionHeader(title: 'Diagnosis / impression', icon: Icons.healing_outlined),
@@ -54,17 +74,9 @@ class PrescriptionDetailScreen extends StatelessWidget {
                   _TextPanel(text: record.diagnosisSummary!.trim()),
                 ],
                 const SizedBox(height: 18),
-                const _SectionHeader(title: 'Symptoms', icon: Icons.health_and_safety_outlined),
-                const SizedBox(height: 8),
-                _BulletPanel(items: record.symptoms, emptyLabel: 'None recorded'),
-                const SizedBox(height: 18),
-                const _SectionHeader(title: 'Clinical findings', icon: Icons.fact_check_outlined),
-                const SizedBox(height: 8),
-                _BulletPanel(items: record.findings, emptyLabel: 'None recorded'),
-                const SizedBox(height: 18),
                 const _SectionHeader(title: 'Advised / related tests', icon: Icons.science_outlined),
                 const SizedBox(height: 8),
-                _BulletPanel(items: record.advisedTests, emptyLabel: 'No tests listed'),
+                _SimpleLinesPanel(items: record.advisedTests, emptyLabel: 'No tests listed'),
                 const SizedBox(height: 18),
                 _SectionHeader(
                   title: 'Medicines (${record.medicines.length})',
@@ -75,14 +87,19 @@ class PrescriptionDetailScreen extends StatelessWidget {
                       padding: const EdgeInsets.only(bottom: 10),
                       child: _MedicineCard(medicine: m),
                     )),
-                if (record.followUpNote != null && record.followUpNote!.trim().isNotEmpty) ...[
+                if (_extractNextVisitDate(record.followUpNote) != null) ...[
                   const SizedBox(height: 8),
                   const _SectionHeader(title: 'Follow-up', icon: Icons.event_note_outlined),
                   const SizedBox(height: 8),
-                  _TextPanel(text: record.followUpNote!.trim()),
+                  _DateInfoCard(
+                    title: 'Next visit',
+                    value: _formatDateLikeRecord(
+                      _extractNextVisitDate(record.followUpNote)!,
+                    ),
+                  ),
                 ],
                 const SizedBox(height: 20),
-                _IssuedFooter(issued: _formatDate(record.issuedAt)),
+                _DateInfoCard(title: 'Record date', value: _formatDate(record.issuedAt)),
                 const SizedBox(height: 100),
               ]),
             ),
@@ -109,8 +126,9 @@ class _SectionHeader extends StatelessWidget {
           title,
           style: Theme.of(context).textTheme.titleSmall?.copyWith(
                 color: AppColors.navy,
-                fontWeight: FontWeight.w800,
-                fontSize: 15,
+                fontWeight: FontWeight.w900,
+                fontSize: 16,
+                letterSpacing: -0.2,
               ),
         ),
       ],
@@ -119,10 +137,9 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _PatientCard extends StatelessWidget {
-  const _PatientCard({required this.patient, required this.issued});
+  const _PatientCard({required this.patient});
 
   final PrescriptionPatient patient;
-  final String issued;
 
   @override
   Widget build(BuildContext context) {
@@ -142,7 +159,8 @@ class _PatientCard extends StatelessWidget {
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   color: AppColors.navy,
                   fontWeight: FontWeight.w900,
-                  fontSize: 17,
+                  fontSize: 18,
+                  letterSpacing: -0.25,
                 ),
           ),
           if (patient.ageSexLine.isNotEmpty) ...[
@@ -178,21 +196,6 @@ class _PatientCard extends StatelessWidget {
                   ),
             ),
           ],
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Icon(Icons.calendar_today_outlined, size: 14, color: AppColors.teal.withValues(alpha: 0.85)),
-              const SizedBox(width: 6),
-              Text(
-                'Prescription date: $issued',
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: AppColors.teal,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 12,
-                    ),
-              ),
-            ],
-          ),
         ],
       ),
     );
@@ -226,8 +229,8 @@ class _TextPanel extends StatelessWidget {
   }
 }
 
-class _BulletPanel extends StatelessWidget {
-  const _BulletPanel({required this.items, required this.emptyLabel});
+class _SimpleLinesPanel extends StatelessWidget {
+  const _SimpleLinesPanel({required this.items, required this.emptyLabel});
 
   final List<String> items;
   final String emptyLabel;
@@ -264,36 +267,28 @@ class _BulletPanel extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: use
-            .map(
-              (line) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '• ',
+        children: [
+          for (var i = 0; i < use.length; i++)
+            Padding(
+              padding: EdgeInsets.only(bottom: i == use.length - 1 ? 0 : 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      use[i].trim(),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppColors.teal,
-                            fontWeight: FontWeight.w900,
-                            height: 1.45,
+                            color: AppColors.navy.withValues(alpha: 0.92),
+                            height: 1.48,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
                           ),
                     ),
-                    Expanded(
-                      child: Text(
-                        line.trim(),
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: AppColors.navy.withValues(alpha: 0.9),
-                              height: 1.45,
-                              fontSize: 14,
-                            ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            )
-            .toList(),
+            ),
+        ],
       ),
     );
   }
@@ -304,8 +299,30 @@ class _MedicineCard extends StatelessWidget {
 
   final PrescriptionMedicine medicine;
 
+  _ParsedInstruction _parseInstruction(String raw) {
+    final parts = raw
+        .split(' - ')
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) {
+      return const _ParsedInstruction();
+    }
+    return _ParsedInstruction(
+      primary: parts[0],
+      dosePlan: parts.length > 1 ? parts[1] : null,
+      duration: parts.length > 2 ? parts[2] : null,
+      mealTiming: parts.length > 3 ? parts[3] : null,
+      remainder: parts.length > 4 ? parts.sublist(4).join(' - ') : null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final parsed = _parseInstruction(medicine.frequencyDescription);
+    final displayName = (parsed.primary ?? '').trim().isNotEmpty
+        ? parsed.primary!.trim()
+        : medicine.name;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
@@ -334,7 +351,7 @@ class _MedicineCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      medicine.name,
+                      displayName,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
                             color: AppColors.navy,
                             fontWeight: FontWeight.w900,
@@ -358,18 +375,30 @@ class _MedicineCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          _MedRow(icon: Icons.schedule_rounded, label: 'When to take', value: medicine.frequencyDescription),
-          _MedRow(icon: Icons.straighten_rounded, label: 'Dose each time', value: medicine.dosePerTime),
-          _MedRow(
-            icon: Icons.today_outlined,
-            label: 'Duration',
-            value: '${medicine.durationDays} day${medicine.durationDays == 1 ? '' : 's'}',
-          ),
-          _MedRow(
-            icon: Icons.restaurant_outlined,
-            label: 'Meals',
-            value: medicine.mealTiming.label,
-          ),
+          if (parsed.dosePlan != null)
+            _MedRow(
+              icon: Icons.straighten_rounded,
+              label: 'Dose plan',
+              value: parsed.dosePlan!,
+            ),
+          if (parsed.duration != null)
+            _MedRow(
+              icon: Icons.today_outlined,
+              label: 'Duration',
+              value: parsed.duration!,
+            ),
+          if (parsed.mealTiming != null)
+            _MedRow(
+              icon: Icons.restaurant_outlined,
+              label: 'Meal timing',
+              value: parsed.mealTiming!,
+            ),
+          if (parsed.remainder != null)
+            _MedRow(
+              icon: Icons.notes_rounded,
+              label: 'Note',
+              value: parsed.remainder!,
+            ),
           if (medicine.notes != null && medicine.notes!.trim().isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
@@ -385,6 +414,22 @@ class _MedicineCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ParsedInstruction {
+  const _ParsedInstruction({
+    this.primary,
+    this.dosePlan,
+    this.duration,
+    this.mealTiming,
+    this.remainder,
+  });
+
+  final String? primary;
+  final String? dosePlan;
+  final String? duration;
+  final String? mealTiming;
+  final String? remainder;
 }
 
 class _MedRow extends StatelessWidget {
@@ -427,10 +472,11 @@ class _MedRow extends StatelessWidget {
   }
 }
 
-class _IssuedFooter extends StatelessWidget {
-  const _IssuedFooter({required this.issued});
+class _DateInfoCard extends StatelessWidget {
+  const _DateInfoCard({required this.title, required this.value});
 
-  final String issued;
+  final String title;
+  final String value;
 
   @override
   Widget build(BuildContext context) {
@@ -446,7 +492,7 @@ class _IssuedFooter extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Record date',
+            title,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   color: AppColors.muted,
                   fontWeight: FontWeight.w700,
@@ -455,7 +501,7 @@ class _IssuedFooter extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            issued,
+            value,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   color: AppColors.navy,
                   fontWeight: FontWeight.w800,

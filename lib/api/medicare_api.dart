@@ -19,6 +19,8 @@ class MedicareApi {
         id: id?.toString() ?? '',
         name: m['name'] as String? ?? '',
         address: (m['location'] as String?) ?? '',
+        phone: m['phone'] as String?,
+        googleMapsUrl: m['google_maps_url'] as String?,
         distanceLabel: null,
       );
     }).toList();
@@ -103,7 +105,7 @@ class MedicareApi {
         if (symptoms != null && symptoms.isNotEmpty) 'symptoms': symptoms,
         if (notes != null && notes.isNotEmpty) 'notes': notes,
         if (chamberId != null && chamberId.isNotEmpty) 'chamber_id': int.tryParse(chamberId),
-        'age': ?age,
+        if (age != null) 'age': age,
         if (gender != null && gender.isNotEmpty) 'gender': gender,
         if (address != null && address.isNotEmpty) 'address': address,
       },
