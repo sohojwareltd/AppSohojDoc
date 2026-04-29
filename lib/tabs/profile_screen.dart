@@ -47,6 +47,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return '${d.day} ${months[d.month - 1]} ${d.year}';
   }
 
+  static int? _calculateAgeFromDob(String? ymd) {
+    if (ymd == null || ymd.trim().isEmpty) return null;
+    final dob = DateTime.tryParse(ymd.trim());
+    if (dob == null) return null;
+
+    final today = DateTime.now();
+    if (dob.isAfter(today)) return null;
+
+    var years = today.year - dob.year;
+    final hasHadBirthdayThisYear =
+        today.month > dob.month || (today.month == dob.month && today.day >= dob.day);
+    if (!hasHadBirthdayThisYear) years -= 1;
+
+    return years >= 0 ? years : null;
+  }
+
   static String _formatGender(String? raw) {
     final g = raw?.trim().toLowerCase() ?? '';
     if (g.isEmpty) return '—';
@@ -78,7 +94,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _email = user['email'] as String? ?? user['username'] as String? ?? '';
         _phone = user['phone'] as String? ?? '';
         _dobYmd = profile['date_of_birth'] as String?;
-        _age = (profile['age'] as num?)?.toInt();
+        final profileAge = (profile['age'] as num?)?.toInt();
+        _age = profileAge ?? _calculateAgeFromDob(_dobYmd);
         _gender = profile['gender'] as String?;
         final w = profile['weight'];
         if (w is num) {

@@ -15,6 +15,38 @@ List<String> singleOrEmpty(String? text) {
   return [s];
 }
 
+List<String> _splitToItems(String? text) {
+  if (text == null || text.trim().isEmpty) return const [];
+  final normalized = text
+      .replaceAll(RegExp(r'<\s*br\s*/?>', caseSensitive: false), '\n')
+      .replaceAll(RegExp(r'</\s*p\s*>', caseSensitive: false), '\n')
+      .replaceAll(RegExp(r'<[^>]*>'), ' ')
+      .replaceAll('&nbsp;', ' ');
+  return normalized
+      .split(RegExp(r'[\r\n,;]+'))
+      .map((e) => e.replaceAll(RegExp(r'\s+'), ' ').trim())
+      .where((e) => e.isNotEmpty)
+      .toList();
+}
+
+List<String> _parseAdvisedTests(Map<String, dynamic> p) {
+  final fromInvestigationItems = (p['investigation_items'] as List<dynamic>? ?? [])
+      .map((e) => e is Map ? e['name']?.toString() : null)
+      .whereType<String>()
+      .map((e) => e.trim())
+      .where((e) => e.isNotEmpty)
+      .toList();
+  if (fromInvestigationItems.isNotEmpty) return fromInvestigationItems;
+
+  final fromTestsItems = (p['tests_items'] as List<dynamic>? ?? [])
+      .map((e) => e?.toString().trim() ?? '')
+      .where((e) => e.isNotEmpty)
+      .toList();
+  if (fromTestsItems.isNotEmpty) return fromTestsItems;
+
+  return _splitToItems(p['tests']?.toString());
+}
+
 int? _toInt(dynamic value) {
   if (value is num) return value.toInt();
   if (value is String) return int.tryParse(value.trim());
@@ -52,7 +84,7 @@ PrescriptionRecord prescriptionFromApi(Map<String, dynamic> p) {
     issuedAt: issuedAt,
     symptoms: singleOrEmpty(p['diagnosis']?.toString()),
     findings: const [],
-    advisedTests: singleOrEmpty(p['tests']?.toString()),
+    advisedTests: _parseAdvisedTests(p),
     medicines: medicines,
     diagnosisSummary: stripHtml(p['diagnosis']?.toString()).isEmpty ? null : stripHtml(p['diagnosis']?.toString()),
     followUpNote: (next != null && next.isNotEmpty) ? 'Next visit: $next' : null,

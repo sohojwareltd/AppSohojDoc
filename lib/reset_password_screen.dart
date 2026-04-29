@@ -355,7 +355,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
-                                        'At least 8 characters · 1 uppercase · 1 number',
+                                        'At least 8 characters',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: Theme.of(context)

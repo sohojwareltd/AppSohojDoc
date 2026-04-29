@@ -665,7 +665,7 @@ class _PasswordRules extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const rules = ['At least 8 characters', '1 uppercase', '1 number'];
+    const rules = ['At least 8 characters'];
     if (compact) {
       return Text(
         rules.join(' · '),

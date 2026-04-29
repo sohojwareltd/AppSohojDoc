@@ -383,6 +383,12 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
                           ),
                     ),
                   ),
+                  IconButton(
+                    tooltip: 'Reload',
+                    onPressed: _loading ? null : _load,
+                    icon: const Icon(Icons.refresh_rounded),
+                    color: AppColors.navy.withValues(alpha: 0.9),
+                  ),
                 ],
               ),
             ),
@@ -426,37 +432,6 @@ class _LabReportsScreenState extends State<LabReportsScreen> {
                 ),
               ),
             ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: AppColors.lightTealSurface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.lightTeal),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.info_outline_rounded, color: AppColors.teal.withValues(alpha: 0.9), size: 22),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        'Suggested tests appear here. After you get results, upload a clear photo or scan. Each new upload is saved — open “View uploads” to see the latest and older reports.',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppColors.navy.withValues(alpha: 0.85),
-                              height: 1.45,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                            ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
           if (pending.isNotEmpty) ...[
             SliverToBoxAdapter(child: _SectionTitle(text: 'Waiting for your upload', count: pending.length)),
             SliverPadding(

@@ -59,19 +59,34 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
     final display = _records;
     return ColoredBox(
       color: const Color(0xFFF8FAFB),
-      child: CustomScrollView(
-        slivers: [
+      child: RefreshIndicator(
+        onRefresh: _load,
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
           SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 16, 20, 6),
-              child: Text(
-                'Prescriptions',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: AppColors.navy,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 24,
-                      letterSpacing: -0.4,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Prescriptions',
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            color: AppColors.navy,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 24,
+                            letterSpacing: -0.4,
+                          ),
                     ),
+                  ),
+                  IconButton(
+                    tooltip: 'Reload',
+                    onPressed: _loading ? null : _load,
+                    icon: const Icon(Icons.refresh_rounded),
+                    color: AppColors.navy.withValues(alpha: 0.9),
+                  ),
+                ],
               ),
             ),
           ),
@@ -128,7 +143,8 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
                 },
               ),
             ),
-        ],
+          ],
+        ),
       ),
     );
   }

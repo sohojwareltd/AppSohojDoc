@@ -123,6 +123,11 @@ class MedicareApi {
     return res.data ?? {};
   }
 
+  Future<Map<String, dynamic>> appointmentDetail(String appointmentId) async {
+    final res = await _dio.get<Map<String, dynamic>>('/patient/appointments/$appointmentId');
+    return res.data ?? {};
+  }
+
   Future<Map<String, dynamic>> prescriptions({int page = 1, int perPage = 15}) async {
     final res = await _dio.get<Map<String, dynamic>>(
       '/patient/prescriptions',

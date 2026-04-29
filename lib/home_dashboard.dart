@@ -16,9 +16,10 @@ import 'tabs/prescription_detail_screen.dart';
 
 /// Main home tab: greeting, next visit countdown, tips, location, recent Rx & labs.
 class HomeDashboard extends StatefulWidget {
-  const HomeDashboard({super.key, this.userName = 'Fatima'});
+  const HomeDashboard({super.key, this.userName = 'Fatima', this.refreshKey = 0});
 
   final String userName;
+  final int refreshKey;
 
   @override
   State<HomeDashboard> createState() => _HomeDashboardState();
@@ -42,6 +43,11 @@ class _HomeDashboardState extends State<HomeDashboard> {
   String _labDate = '';
   String _labStatus = '';
   Timer? _ticker;
+  Timer? _tipRotationTimer;
+  List<Map<String, String>> _tips = const [];
+  int _currentTipIndex = 0;
+
+  static const _tipRotationInterval = Duration(seconds: 8);
 
   static int? _toIntId(dynamic value) {
     if (value is num) return value.toInt();
@@ -113,6 +119,37 @@ class _HomeDashboardState extends State<HomeDashboard> {
       if (mounted) setState(() {});
     });
     _loadDashboard();
+  }
+
+  @override
+  void didUpdateWidget(covariant HomeDashboard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshKey != widget.refreshKey) {
+      _loadDashboard();
+    }
+  }
+
+  void _applyTipAt(int index) {
+    if (_tips.isEmpty) return;
+    final normalized = index % _tips.length;
+    final selected = _tips[normalized];
+    final text = selected['tip']?.trim() ?? '';
+    if (text.isEmpty) return;
+    _currentTipIndex = normalized;
+    _tip = text;
+    final category = selected['category']?.trim() ?? '';
+    if (category.isNotEmpty) _tipCategory = category;
+  }
+
+  void _startTipRotation() {
+    _tipRotationTimer?.cancel();
+    if (_tips.length < 2) return;
+    _tipRotationTimer = Timer.periodic(_tipRotationInterval, (_) {
+      if (!mounted || _tips.isEmpty) return;
+      setState(() {
+        _applyTipAt(_currentTipIndex + 1);
+      });
+    });
   }
 
   Future<void> _loadDashboard() async {
@@ -213,17 +250,20 @@ class _HomeDashboardState extends State<HomeDashboard> {
       final tips = decoded
           .whereType<Map>()
           .map((e) => Map<String, dynamic>.from(e))
+          .map(
+            (e) => <String, String>{
+              'tip': e['tip']?.toString() ?? '',
+              'category': e['category']?.toString() ?? '',
+            },
+          )
+          .where((e) => e['tip']!.trim().isNotEmpty)
           .toList();
       if (tips.isEmpty) return;
 
       final dayIndex = DateTime.now().difference(DateTime(2020)).inDays;
-      final selected = tips[dayIndex % tips.length];
-      final text = selected['tip']?.toString().trim() ?? '';
-      final category = selected['category']?.toString().trim() ?? '';
-      if (text.isEmpty) return;
-
-      _tip = text;
-      if (category.isNotEmpty) _tipCategory = category;
+      _tips = tips;
+      _applyTipAt(dayIndex);
+      _startTipRotation();
     } catch (_) {
       // Keep the API/default tip when local asset parsing fails.
     }
@@ -271,6 +311,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
   @override
   void dispose() {
     _ticker?.cancel();
+    _tipRotationTimer?.cancel();
     super.dispose();
   }
 

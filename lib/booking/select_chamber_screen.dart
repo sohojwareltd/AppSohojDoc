@@ -9,7 +9,10 @@ import 'booking_models.dart';
 import 'select_booking_date_screen.dart';
 
 class SelectChamberScreen extends StatefulWidget {
-  const SelectChamberScreen({super.key});
+  const SelectChamberScreen({super.key, this.onExitBooking});
+
+  /// When set (e.g. embedded in [MainShell]), back leaves the booking tab instead of popping a route.
+  final VoidCallback? onExitBooking;
 
   @override
   State<SelectChamberScreen> createState() => _SelectChamberScreenState();
@@ -117,7 +120,13 @@ class _SelectChamberScreenState extends State<SelectChamberScreen> {
           elevation: 0,
           surfaceTintColor: Colors.transparent,
           leading: IconButton(
-            onPressed: () => Navigator.of(context).maybePop(),
+            onPressed: () {
+              if (Navigator.of(context).canPop()) {
+                Navigator.of(context).maybePop();
+                return;
+              }
+              widget.onExitBooking?.call();
+            },
             icon: Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.navy.withValues(alpha: 0.9)),
           ),
           title: Text(

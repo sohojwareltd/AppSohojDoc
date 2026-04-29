@@ -281,14 +281,14 @@ class _LoginScreenState extends State<LoginScreen> {
                                 const SizedBox(height: 20),
                                 AuthTextField(
                                   large: true,
-                                  label: 'Email Address',
+                                  label: 'Email / Phone / Username',
                                   controller: _email,
-                                  hint: 'Enter your email',
+                                  hint: 'Enter your login identifier',
                                   icon: Icons.mail_outline_rounded,
                                   prefixIconColor: _fieldIconColor.withValues(
                                     alpha: 0.88,
                                   ),
-                                  keyboardType: TextInputType.emailAddress,
+                                  keyboardType: TextInputType.text,
                                 ),
                                 const SizedBox(height: 16),
                                 AuthTextField(

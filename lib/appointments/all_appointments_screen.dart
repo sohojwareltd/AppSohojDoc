@@ -4,7 +4,9 @@ import 'package:flutter/services.dart';
 import '../api/auth_repository.dart';
 import '../api/medicare_api.dart';
 import '../app_colors.dart';
+import '../api/prescription_mapper.dart';
 import '../responsive_layout.dart';
+import '../tabs/prescription_detail_screen.dart';
 
 enum VisitPhase { upcoming, completed, cancelled }
 
@@ -30,10 +32,25 @@ DateTime _parseAppointmentStart(String? dateStr, String? timeHm) {
   return DateTime(y, mo, da, hh, mm);
 }
 
+int? _toInt(dynamic value) {
+  if (value is num) return value.toInt();
+  if (value is String) return int.tryParse(value.trim());
+  return null;
+}
+
 CareVisit careVisitFromMobile(Map<String, dynamic> a) {
   final chamber = a['chamber'] as Map<String, dynamic>? ?? {};
-  final labsCount = (a['labs_count'] as num?)?.toInt() ?? 0;
-  final rxCount = (a['prescriptions_count'] as num?)?.toInt() ?? 0;
+  final labsCount = _toInt(a['labs_count']) ?? 0;
+  final rxCount =
+      _toInt(a['prescriptions_count']) ??
+      (_toInt(a['has_prescription']) != null
+          ? (_toInt(a['has_prescription'])! > 0 ? 1 : 0)
+          : (a['has_prescription'] == true ? 1 : 0));
+  final prescriptionMap = a['prescription'] as Map<String, dynamic>?;
+  final prescriptionId =
+      _toInt(a['prescription_id']) ??
+      _toInt(a['rx_id']) ??
+      _toInt(prescriptionMap?['id']);
   final labs = <CareLabLine>[
     if (labsCount > 0)
       CareLabLine(
@@ -41,9 +58,14 @@ CareVisit careVisitFromMobile(Map<String, dynamic> a) {
         status: 'Linked to this visit',
       ),
   ];
+  final effectiveRxCount = rxCount > 0 || prescriptionId != null ? 1 : 0;
   final rx = <CareRxLine>[
-    if (rxCount > 0)
-      CareRxLine(medicine: 'Prescription', note: (a['title'] as String?) ?? ''),
+    if (effectiveRxCount > 0)
+      CareRxLine(
+        medicine: 'Prescription',
+        note: (a['title'] as String?) ?? '',
+        prescriptionId: prescriptionId,
+      ),
   ];
   return CareVisit(
     id: a['id']?.toString() ?? '',
@@ -199,10 +221,11 @@ class CareLabLine {
 }
 
 class CareRxLine {
-  const CareRxLine({required this.medicine, required this.note});
+  const CareRxLine({required this.medicine, required this.note, this.prescriptionId});
 
   final String medicine;
   final String note;
+  final int? prescriptionId;
 }
 
 /// Lists all appointments; tap a row for labs & prescriptions for that visit.
@@ -580,15 +603,72 @@ class _VisitSummaryCard extends StatelessWidget {
 }
 
 /// Full detail for one visit: labs and prescriptions linked to this appointment.
-class AppointmentVisitDetailScreen extends StatelessWidget {
+class AppointmentVisitDetailScreen extends StatefulWidget {
   const AppointmentVisitDetailScreen({super.key, required this.visit});
 
   final CareVisit visit;
 
   @override
+  State<AppointmentVisitDetailScreen> createState() =>
+      _AppointmentVisitDetailScreenState();
+}
+
+class _AppointmentVisitDetailScreenState extends State<AppointmentVisitDetailScreen> {
+  int? _openingPrescriptionId;
+
+  static int? _toInt(dynamic value) {
+    if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value.trim());
+    return null;
+  }
+
+  Future<int?> _resolvePrescriptionId(CareRxLine line) async {
+    if (line.prescriptionId != null) return line.prescriptionId;
+    final appointmentId = widget.visit.id.trim();
+    if (appointmentId.isEmpty) return null;
+    final body = await MedicareApi().appointmentDetail(appointmentId);
+    final appointment = body['appointment'] as Map<String, dynamic>?;
+    return _toInt(appointment?['prescription_id']);
+  }
+
+  Future<void> _openPrescription(CareRxLine line) async {
+    final id = await _resolvePrescriptionId(line);
+    if (id == null) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Prescription is not linked yet.')),
+      );
+      return;
+    }
+    setState(() => _openingPrescriptionId = id);
+    try {
+      final body = await MedicareApi().prescriptionDetail(id);
+      final raw = body['prescription'] as Map<String, dynamic>?;
+      if (raw == null) {
+        throw Exception('Prescription not found');
+      }
+      final record = prescriptionFromApi(raw);
+      if (!mounted) return;
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => PrescriptionDetailScreen(record: record),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AuthRepository.instance.readableError(e))),
+      );
+    } finally {
+      if (mounted) setState(() => _openingPrescriptionId = null);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
     final horizontal = ResponsiveLayout.horizontalPadding(context);
+    final visit = widget.visit;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark.copyWith(
@@ -744,33 +824,63 @@ class AppointmentVisitDetailScreen extends StatelessWidget {
                               ),
                               const SizedBox(width: 12),
                               Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      visit.prescriptions[i].medicine,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium
-                                          ?.copyWith(
-                                            color: AppColors.navy,
-                                            fontWeight: FontWeight.w800,
-                                            fontSize: 14,
-                                          ),
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(10),
+                                  onTap: _openingPrescriptionId == null
+                                      ? () => _openPrescription(visit.prescriptions[i])
+                                      : null,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 4),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          visit.prescriptions[i].medicine,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodyMedium
+                                              ?.copyWith(
+                                                color: AppColors.navy,
+                                                fontWeight: FontWeight.w800,
+                                                fontSize: 14,
+                                              ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          visit.prescriptions[i].note,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall
+                                              ?.copyWith(
+                                                color: AppColors.muted,
+                                                fontSize: 12.5,
+                                                height: 1.35,
+                                              ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Row(
+                                          children: [
+                                            Icon(
+                                              Icons.open_in_new_rounded,
+                                              size: 14,
+                                              color: AppColors.teal.withValues(alpha: 0.9),
+                                            ),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              _openingPrescriptionId == visit.prescriptions[i].prescriptionId
+                                                  ? 'Opening...'
+                                                  : 'Open prescription',
+                                              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                                    color: AppColors.teal,
+                                                    fontWeight: FontWeight.w800,
+                                                    fontSize: 11.5,
+                                                  ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
                                     ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      visit.prescriptions[i].note,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(
-                                            color: AppColors.muted,
-                                            fontSize: 12.5,
-                                            height: 1.35,
-                                          ),
-                                    ),
-                                  ],
+                                  ),
                                 ),
                               ),
                             ],
@@ -781,12 +891,12 @@ class AppointmentVisitDetailScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'This screen groups tests and medicines your care team tied to this visit. Connect your backend to sync live data.',
+              'Tap a prescription row to open the full prescription details.',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: AppColors.muted,
-                height: 1.45,
-                fontWeight: FontWeight.w500,
-              ),
+                    color: AppColors.muted,
+                    height: 1.45,
+                    fontWeight: FontWeight.w500,
+                  ),
             ),
           ],
         ),
